@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ソフトテニス タイプ診断・ペア作戦</title>
+<meta name="claude:search" content="ソフトテニスのダブルスで、後衛と前衛のプレー特徴をタップしてタイプを判定し、相手ペアへの対策を表示するスマホ向けツール。大会で相手を分析するモードと、チームのメンバーを診断してタイプを一覧にするチーム内タイプ診断がある。後衛6タイプ・前衛6タイプの早見表と観察ガイドを備え、チーム内ではメンバーをペア相性マトリクスに並べて見られる。スカウティングシート、作戦ボードのようなもの。">
+<meta name="theme-color" content="#1c5aa6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="タイプ診断">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1624);--ink:light-dark(#111a26,#eef3f9);--mute:light-dark(#566375,#a5b3c4);--court:light-dark(#1c5aa6,#1b4f91);--court2:light-dark(#e8f0fa,#13243a);--line:light-dark(#d5dfeb,#26384f);--acc:light-dark(#e8471f,#ff6a43);--ok:light-dark(#1d7a45,#5fd08f);--card:light-dark(#ffffff,#111f31);--link:light-dark(#1c5aa6,#9cc3f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"M PLUS 1p","Hiragino Sans",sans-serif;font-weight:800;line-height:1.15;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.stack{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--court);color:#fff;position:relative;overflow:hidden}
+header .wrap{padding-top:20px;position:relative}
+header h1{font-size:clamp(24px,6vw,40px)}
+header p{margin:6px 0 14px;color:#dbe7f6;font-size:15px;max-width:40em}
+header svg{position:absolute;right:-30px;top:-10px;width:300px;opacity:.22;pointer-events:none}
+.modes{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.modes a{flex:1 1 12em;color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 14px;min-height:48px;font-weight:700;display:flex;flex-direction:column}
+.modes a small{font-weight:400;font-size:13px;color:#dbe7f6}
+.modes a[aria-current=true]{background:#fff;color:#14417a;border-color:#fff}
+.modes a[aria-current=true] small{color:#3d5878}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700;font-size:15px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+<svg viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="20" y="20" width="260" height="160"/><line x1="20" y1="40" x2="280" y2="40"/><line x1="20" y1="160" x2="280" y2="160"/><line x1="150" y1="20" x2="150" y2="180" stroke-dasharray="6 5"/><line x1="90" y1="40" x2="90" y2="160"/><line x1="210" y1="40" x2="210" y2="160"/><line x1="90" y1="100" x2="210" y2="100"/></g></svg>
+<div class="wrap">
+<h1>ソフトテニス タイプ診断</h1>
+<p>後衛と前衛のタイプを見分けて、相手ペアへの作戦を立てる。チームのメンバーのタイプ診断にも使えます。</p>
+<div class="modes"><a href="#koue" id="m-taikai">大会で相手を分析<small>後衛・前衛の診断、ペア対策、早見表</small></a><a href="#members" id="m-team">チーム内タイプ診断<small>メンバーの後衛・前衛診断、タイプ一覧、ペア相性</small></a></div>
+<nav id="nav"></nav>
+</div>
+</header>
+
+<style>
+section.view{display:none;padding:22px 0 48px}section.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fac{border-bottom:1px solid var(--line);padding:12px 0}
+.fac h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.fac h3 small{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:400;color:var(--mute);font-size:13px}
+.grp{margin:18px 0 2px;font-size:14px;font-weight:700;color:var(--link)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-height:48px;padding:8px 10px;border:2px solid var(--line);background:var(--card);border-radius:12px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
+.seg.six button{flex:1 1 30%}
+.tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--link);background:transparent;color:var(--link);font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:40px;padding:4px 12px;font-size:14px}
+.res{background:var(--court2);border-radius:18px;padding:20px}
+.empty{color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,5vw,34px)}
+.pct{font:800 30px "M PLUS 1p",sans-serif;color:var(--acc)}
+.catch{margin:6px 0 14px;color:var(--mute)}
+.key{background:var(--acc);color:#fff;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:14px}
+.key span{display:block;font-size:13px;opacity:.9;font-weight:400}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border-radius:12px;padding:12px 14px}
+.box h4{margin:0 0 6px;font-size:15px}
+.box ul{margin:0;padding-left:1.2em}.box li{margin:4px 0}
+.ng{margin-top:12px;border:2px dashed var(--acc);border-radius:12px;padding:10px 14px;font-size:15px}
+.ng b{color:var(--acc)}
+.note{margin-top:12px;background:var(--card);border-left:4px solid var(--court);border-radius:0 12px 12px 0;padding:10px 14px;font-size:15px}
+.alt{margin-top:14px;font-size:14px;color:var(--mute)}
+.bars{margin-top:10px}
+.bar{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--court)}
+.bar .tr{background:var(--line);border-radius:5px}
+.rbar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--line);margin-bottom:8px}
+.rbar i{display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.rbar span{align-self:center;padding:0 10px;font-size:13px;color:var(--mute)}
+.rbar.sm{height:14px;width:100%;flex-basis:100%;margin:0 0 4px}
+.rg{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;min-height:44px}
+.rg label{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.rg label b{width:12px;height:12px;border-radius:3px;flex:none}
+.rg input{width:100%;height:44px;accent-color:var(--court)}
+.rg output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.rh{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.ftips{margin-top:20px}
+.ftips h3{font-size:18px;margin-bottom:8px}
+.ft{border-left:4px solid var(--court);padding:6px 0 6px 12px;margin:10px 0}
+.ft b{display:block}
+.ft p{margin:2px 0;font-size:15px}
+.ft em{font-style:normal;font-weight:700;color:var(--link)}
+.reg{margin-top:14px;background:var(--card);border-radius:12px;padding:12px 14px}
+.reg h4{margin:0 0 6px;font-size:15px}
+.reg .row{display:flex;gap:8px;flex-wrap:wrap}
+.reg select{flex:1 1 10em;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.reg p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.h2s{font-size:24px}
+.lead{color:var(--mute);margin:4px 0 14px;font-size:14px}
+.dbst{font-size:13px;color:var(--mute);margin:0 0 14px;display:flex;gap:6px;align-items:center}
+.dbst::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.dbst.on::before{background:var(--ok)}.dbst.warn::before{background:var(--acc)}
+</style>
+
+<section class="view wrap" id="v-koue">
+<div class="grid">
+<div>
+<div id="bwho"></div><h2 style="font-size:22px" id="bhd">相手後衛の特徴をタップ</h2>
+<p style="color:var(--mute);margin:4px 0 0;font-size:14px">分からない項目は空欄のままでOK。もう一度押すと解除。</p>
+<div id="bfacs"></div>
+<div class="tools"><button class="btn" id="breset" type="button">全部クリア</button><a class="btn pri" href="#zenei" id="bnext">前衛も診断する</a></div>
+</div>
+<div><div class="res" id="bres"></div><div class="ftips" id="bftips"></div></div>
+</div>
+</section>
+
+<section class="view wrap" id="v-zenei">
+<div class="grid">
+<div>
+<div id="zwho"></div><h2 style="font-size:22px" id="zhd">相手前衛の特徴をタップ</h2>
+<p style="color:var(--mute);margin:4px 0 0;font-size:14px">分からない項目は空欄でOK。もう一度押すと解除。上の4つが判定の主軸です。</p>
+<div id="zfacs"></div>
+<div class="tools"><button class="btn" id="zreset" type="button">全部クリア</button><a class="btn pri" href="#pair" id="znext">ペア対策を見る</a></div>
+</div>
+<div><div class="res" id="zres"></div><div class="ftips" id="zftips"></div></div>
+</div>
+</section>
+
+<style>
+.mx{border-collapse:collapse;font-size:14px;min-width:600px}
+.mx th,.mx td{border:1px solid var(--line);padding:0;text-align:center}
+.mx th{background:var(--court2);padding:8px 6px;font-size:13px}
+.mx tbody th,.mx thead th:first-child{position:sticky;left:0;z-index:1;min-width:7.5em;text-align:left}
+.mx td button,.mx td span{display:grid;place-items:center;width:100%;min-height:48px;border:0;background:transparent;font-size:20px;font-weight:800;cursor:pointer}
+.mx td button[aria-pressed=true]{background:var(--acc);color:#fff}
+.r-e{color:var(--ok)}.r-x{color:var(--acc)}
+.sym{font:800 44px "M PLUS 1p",sans-serif;line-height:1}
+</style>
+<section class="view wrap" id="v-pair">
+<div class="grid">
+<div>
+<h2 style="font-size:22px">相手ペアを選ぶ</h2>
+<p style="color:var(--mute);margin:4px 0 0;font-size:14px">「後衛診断」「前衛診断」の結果が自動で入ります。ボタンで直接選んでもOK。</p>
+<div class="fac"><h3>相手後衛のタイプ</h3><div class="seg six" id="pb"></div></div>
+<div class="fac"><h3>相手前衛のタイプ</h3><div class="seg six" id="pf"></div></div>
+</div>
+<div><div class="res" id="pres"></div></div>
+</div>
+<div id="ptypewrap" hidden>
+<h3 style="font-size:18px;margin:26px 0 6px">診断したタイプの早見表</h3>
+<p class="lead">早見表から、選んだ相手のタイプだけを抜き出しています。</p>
+<table class="tbl stack" id="ptype"><thead><tr><th>タイプ</th><th>主なサイン</th><th>最優先の一手</th><th>後衛の対策</th><th>前衛の対策</th><th>やってはいけない</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<style>
+.memo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.memo{grid-template-columns:minmax(0,1fr)}}
+form label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+form input,form select,form textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+form textarea{min-height:72px;resize:vertical}
+.pd{display:inline-block;background:var(--court);color:#fff;border-radius:6px;padding:0 7px;margin-right:6px;font-size:12px}
+.log{display:grid;gap:10px}
+.it{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.it h4{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.it .meta{color:var(--mute);font-size:13px}
+.it p{margin:4px 0;font-size:14px}
+.r-ok{color:var(--ok);font-weight:700}.r-ng{color:var(--acc);font-weight:700}
+.del{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:40px;padding:0 6px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 12px}
+.sum div{font-size:13px;color:var(--mute)}.sum b{display:block;font:800 26px "M PLUS 1p",sans-serif;color:var(--ink)}
+.msg{min-height:1.6em;font-size:14px;color:var(--ok);margin-top:8px}
+.msg.err{color:var(--acc)}
+</style>
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+.tbl thead th{background:var(--court);color:#fff}
+.tbl td:first-child{font-weight:700}
+.tbl td:first-child small{display:block;font-weight:400;color:var(--mute)}
+.tbl ul{margin:0;padding-left:1.1em}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tags span{background:var(--court2);border-radius:6px;padding:1px 7px;font-size:12px;white-space:nowrap}
+.jump{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.jump a{flex:none;color:var(--link);font-weight:700;padding:8px 10px;min-height:40px}
+</style>
+<section class="view wrap" id="v-hayami">
+<div class="jump"><a href="#hy-b" data-j>後衛6タイプ</a><a href="#hy-z" data-j>前衛6タイプ</a><a href="#hy-u" data-j>動き出し</a><a href="#hy-p" data-j>手強いペア</a></div>
+<h2 class="h2s" id="hy-b">後衛6タイプ早見表</h2>
+<p class="lead">「自分たちの前衛／後衛が何をするか」で書いています。</p>
+<table class="tbl stack" id="btbl"><thead><tr><th>タイプ</th><th>主なサイン</th><th>最優先の一手</th><th>後衛の対策</th><th>前衛の対策</th><th>やってはいけない</th></tr></thead><tbody></tbody></table>
+<h2 class="h2s" id="hy-z" style="margin-top:30px">前衛6タイプ早見表</h2>
+<table class="tbl stack" id="ztbl"><thead><tr><th>タイプ</th><th>主なサイン</th><th>最優先の一手</th><th>後衛の対策</th><th>前衛の対策</th><th>やってはいけない</th></tr></thead><tbody></tbody></table>
+<h2 class="h2s" id="hy-u" style="margin-top:30px">動き出しで変わる後衛の打ち方</h2>
+<p class="lead">どの前衛タイプにも上乗せで使えます。</p>
+<div id="utbl"></div>
+<h2 class="h2s" id="hy-p" style="margin-top:30px">手強いペアの型</h2>
+<p class="lead">対策がぶつかったら ①ペアの得点源を優先 ②迷ったら崩しやすいほうに集中。</p>
+<table class="tbl stack" id="ptbl"><thead><tr><th>ペアの型</th><th>組み合わせ</th><th>最優先の一手</th><th>後衛の対策</th><th>前衛の対策</th></tr></thead><tbody></tbody></table>
+</section>
+
+<style>
+.steps{display:grid;gap:12px;margin-top:14px}
+.st{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;background:var(--court2);border-radius:14px;padding:14px}
+.st .n{width:44px;height:44px;border-radius:50%;background:var(--court);color:#fff;display:grid;place-items:center;font:800 20px "M PLUS 1p",sans-serif}
+.st h3{font-size:17px;margin-bottom:4px}
+.st p{margin:0;font-size:15px}
+.st ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}
+</style>
+<section class="view wrap" id="v-guide">
+<h2 class="h2s">初対戦の後衛を見るときの順番</h2>
+<p class="lead">全部を一度に見ようとしない。上から順に、見やすいものから埋めていきます。</p>
+<div class="steps" id="bsteps"></div>
+<h2 class="h2s" style="margin-top:30px">初対戦の前衛を見るときの順番</h2>
+<p class="lead">前衛の動きはペアの後衛の球で変わるので、自分の後衛が普通の球を打っているときの動きで判断します。</p>
+<div class="steps" id="zsteps"></div>
+</section>
+
+<style>
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+@media(max-width:820px){.mem{grid-template-columns:minmax(0,1fr)}}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.mcard h4{margin:0;font-size:17px}
+.mcard .meta{font-size:13px;color:var(--mute)}
+.mcard .tags{grid-column:1/-1}
+.mcard .acts{display:flex;gap:2px}
+.chip{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;background:var(--court2)}
+.chip.no{color:var(--mute);font-weight:400}
+</style>
+<style>
+.dist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:520px){.dist{grid-template-columns:minmax(0,1fr)}}
+.dist h4{margin:0 0 6px;font-size:15px}
+.drow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.drow i{display:block;height:10px;border-radius:5px;background:var(--court)}
+.drow .tr{background:var(--line);border-radius:5px}
+.drow b{text-align:right}
+.drow small{grid-column:1/-1;color:var(--mute);margin:-2px 0 2px}
+.pick{background:var(--court2);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.pick label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.pick select{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--court);border-radius:10px;background:var(--card);font-weight:700}
+.pick a{color:var(--link);font-weight:700}
+</style>
+<section class="view wrap" id="v-members">
+<p class="dbst" data-st></p>
+<div class="mem">
+<div>
+<h2 class="h2s" id="mem-h">メンバーを登録</h2>
+<p class="lead">名前とポジションを登録したら、「後衛診断」「前衛診断」タブ（または一覧のボタン）で特徴をタップしてタイプを決めます。分かっていれば下で直接選んでもOK。</p>
+<form id="memf">
+<input type="hidden" id="mem-id">
+<label for="mem-name">名前</label>
+<input id="mem-name" autocomplete="off" placeholder="例：田中（2年）" required maxlength="30">
+<label for="mem-pos">ポジション</label>
+<select id="mem-pos"><option value="back">後衛</option><option value="front">前衛</option><option value="both">どちらもできる</option></select>
+<label for="mem-b">後衛としてのタイプ</label><select id="mem-b"></select>
+<label for="mem-f">前衛としてのタイプ</label><select id="mem-f"></select>
+<label for="mem-note">メモ（得意・苦手など）</label>
+<input id="mem-note" autocomplete="off" maxlength="80" placeholder="例：バックのロブが安定">
+<div class="tools"><button class="btn pri" type="submit" id="mem-save">登録する</button><button class="btn" type="button" id="mem-cancel" hidden>編集をやめる</button></div>
+<div class="msg" id="memmsg" role="status"></div>
+</form>
+</div>
+<div>
+<h3 style="font-size:18px">チームのタイプ</h3>
+<div class="sum" id="memsum"></div>
+<div class="dist" id="dist"></div>
+<div class="log" id="memlist"></div>
+</div>
+</div>
+</section>
+
+<style>
+.mx .who{display:block;font-weight:400;font-size:12px;color:var(--link);margin-top:2px}
+.mx td button small{display:block;font-size:11px;font-weight:700;color:var(--link)}
+.mx td button[aria-pressed=true] small{color:#fff}
+</style>
+<section class="view wrap" id="v-aisho">
+<p class="dbst" data-st></p>
+<h2 class="h2s">チームのペア相性</h2>
+<p class="lead">後衛と前衛を1人ずつ選ぶと、その2人の相性が出ます。下のマトリクスでは、行と列の見出しにそのタイプのメンバーを表示します（「○組」はそのマスで組めるペアの数。マスを押しても見られます）。</p>
+<div class="pick"><div class="two"><div><label for="tp-b">後衛</label><select id="tp-b"></select></div><div><label for="tp-f">前衛</label><select id="tp-f"></select></div></div></div>
+<div id="tmxd" style="margin-bottom:18px"></div>
+<h3 style="font-size:18px;margin:0 0 6px">ペア相性マトリクス</h3>
+<p class="lead">◎最適／○良い／△噛み合いにくい／×弱点が出る</p>
+<div class="scroll"><table class="mx" id="tmx"></table></div>
+</section>
+
+<footer class="wrap" style="color:var(--mute);font-size:13px;padding-bottom:28px">タイプ分けと相性は観察した傾向からの目安です。実際の試合で効いたかどうかを確かめて、自分たちの基準に育ててください。</footer>
+
+<script>
+{
+/* ================= 後衛データ ================= */
+const BF=[
+ {id:'daten',label:'打点',hint:'ストロークの打つ高さ',o:[['low','低い（膝〜腰）'],['mid','普通（腰〜胸）'],['high','高い（胸〜肩）']]},
+ {id:'kyu',label:'球種の割合',hint:'だいたいでOK',ratio:true,o:[['shoot','シュート'],['mid','中ロブ'],['lob','ロブ'],['cut','カット']]},
+ {id:'deep',label:'深いボールへの対応',hint:'ベースライン際の球',o:[['rising','ライジング'],['back','下がって打つ']]},
+ {id:'mawari',label:'バック側に来た球',hint:'',o:[['round','積極的に回り込む'],['bh','バックで打つ']]},
+ {id:'course',label:'前衛との駆け引き',hint:'',o:[['saki','前衛の先を通す'],['gyaku','前衛の逆に打つ']]},
+ {id:'fore',label:'フォアのスイング',hint:'',o:[['tate','縦振り'],['yoko','横振り']]},
+ {id:'q',label:'球質',hint:'ストロークの主な回転',o:[['drive','ドライブ'],['flat','フラット'],['slice','スライス']]}
+];
+const BORD={daten:['low','mid','high'],q:['drive','flat','slice']};
+const BTIP={
+ daten:{low:{t:'打点が低い',k:'深く高く弾む中ロブで、肩より上の打点を打たせる。低く滑る球は相手の得意。',z:'低い打点からの球は沈んで速い。ボレーは低めに構え、ネットとの距離を少し詰める。'},
+  mid:{t:'打点が普通（腰〜胸）',k:'一番打ちやすい高さで打ってくる相手。高く弾む球と低く滑る球を混ぜて打点を上下に散らし、どちらが苦手かを早めに探る。',z:'打点が安定していてコースを読みにくい。打点が上下にずれた球のときにポーチを狙う。'},
+  high:{t:'打点が高い',k:'低く滑るシュートと短い球で、膝より下の打点を打たせる。高く弾む球は叩かれる。',z:'高い打点からは角度と叩きが来る。サイドを浅めにケアし、ボレーは面を合わせるだけでよい。'}},
+ kyu:{shoot:{t:'シュートが多い',k:'シュートの打ち合いに付き合わず、深い中ロブでテンポを落とす。',z:'ポジションをやや前に。正面〜サイドのボレーで止める。1コースを捨てて1コースを確実に。'},
+  mid:{t:'中ロブが多い',k:'中ロブは早い打点で攻撃的に返し、主導権を奪う。下がって返すと相手のペース。',z:'半歩下がってハイボレー・スマッシュで中ロブをカットする構えを作る。'},
+  lob:{t:'ロブが多い',k:'前に入り、短い球と角度で前後に揺さぶる。ロブ合戦の根比べはしない。',z:'スマッシュ準備を最優先。ポジションをやや後ろにし、浅いロブは確実に決める。'},
+  cut:{t:'カットが多い',k:'カットは低く滑ってバウンド後に止まる。早めに膝を落として前に入る。深く高い球を送ると高い打点になり、カットしにくくなる。',z:'カットは球足が遅く浮きやすいので、ポーチのチャンス。短く落とすカットの次のネット前もケアする。'}},
+ deep:{rising:{t:'深い球をライジングで打つ',k:'球速を落とした高く深い球でライジングのタイミングを狂わせる。速い深い球は相手の得意。',z:'返球が早いので動き出しも早めに。テイクバックが小さい分、コースは打点で読む。'},
+  back:{t:'深い球に下がって打つ',k:'深い球で下げた次の1本を短く（ショートクロス・ツイスト）。前後の揺さぶりが効く。',z:'下がった時はロブ・中ロブ返しが多い。スマッシュとハイボレーの準備を。'}},
+ mawari:{round:{t:'積極的に回り込む',k:'回り込ませた直後、空いたフォア側（オープンスペース）へ。体の正面に速い球で回り込む時間を奪うのも有効。',z:'回り込んだ瞬間、逆クロスとストレート強打が来る。回り込みを見たらストレートを空けない。'},
+  bh:{t:'バックで打つ',k:'最初にバック側へ数本送り、球質を確認。単調・浅くなるならバック集中で攻める。',z:'バックからの返球はコースが読みやすい。バック側に打たせた球はポーチを狙う。'}},
+ course:{saki:{t:'前衛の先を通す',k:'前衛サイドへ打たせない配球（相手後衛を前衛と逆側へ動かす）で、狙いを打ちにくくする。',z:'早く動きすぎない。サイドを空けすぎず、ストレートを見せてからクロスを取る。'},
+  gyaku:{t:'前衛の逆に打つ',k:'前衛がフェイントを入れやすいよう、相手が打点を見る余裕のある球を少しだけ混ぜる。',z:'フェイントが一番効く相手。早めに大きく動いて止まり、逆に打たせてそこで取る。'}},
+ fore:{tate:{t:'フォアが縦振り',k:'回転量が多く弾む・角度が出る。低く滑る球で縦振りしにくくする。',z:'弾んで伸びる球と、ショートクロス・中ロブの角度に注意。'},
+  yoko:{t:'フォアが横振り',k:'高く弾む球は横振りで抑えにくい。肩より上で打たせるとミスや浮き球が増える。',z:'直線的で角度が出にくいのでコースを絞りやすい。積極的にポーチを狙える。'}},
+ q:{drive:{t:'球質がドライブ',k:'弾んでから伸びる。下がって待たず、バウンドの頂点前後で捉える。低く滑る球を送ると、順回転をかけにくくなる。',z:'沈んでから伸びるので、ボレーは面をやや被せる。中ロブや角度のある球もドライブで落ちてくるので、アウトと決めつけずに触る。'},
+  flat:{t:'球質がフラット',k:'速いが直線的で、ネットやアウトのミスも出やすい。深く高い球で打点を上げ、打ち合わずにミスを待つ。',z:'速いがコースは直線的。コースを絞って正面で止める。振らずに面を合わせるだけでよい。'},
+  slice:{t:'球質がスライス',k:'低く滑り、バウンド後に止まったり曲がったりする。早めに膝を落として前に入る。深く高い球で高い打点にすると打ちにくくなる。',z:'球足が遅く浮きやすいので、ポーチやハイボレーのチャンス。外へ逃げるように曲がる球に注意。'}}
+};
+const BT=[
+ {id:'A',L:'A',n:'A 速攻シュート型',c:'低い打点から速いシュートを早いテンポで打ってくる。安定感は低め',s:{daten:'low',kyu:{shoot:70,mid:20,lob:5,cut:5},deep:'rising',fore:'yoko',course:'saki',q:'flat'},
+  key:'気持ちよく打たせない。カット・ツイスト・ロブで体勢を崩す',
+  k:['安定感が低いことが多い。気持ちよく打たせないことが最優先','カット・ツイスト・ロブで長さと球種を変え、体勢を崩す','深く高く弾む中ロブでペースを落とすのも有効','速い球で打ち合わない。浅い甘い球は送らない'],
+  z:['前衛の動きを見て打ち分けるより、来た球を自分の好きなところに打つことが多い','ラケットを縦面にしたボレーで、勇気をもってラリーに飛び込む','ストレートを空けすぎず、正面のボレーで止める'],
+  ng:'速いフラット系で打ち合い、気持ちよく打たせる'},
+ {id:'B',L:'B',n:'B 高打点強打型',c:'胸〜肩の高い打点から横振りで叩き、前衛の先を通してくる',s:{daten:'high',kyu:{shoot:65,mid:25,lob:5,cut:5},deep:'back',fore:'yoko',mawari:'round',course:'saki',q:'drive'},
+  key:'低い球とセンターへのロブでコースを絞らせ、自分の前衛に取らせる',
+  k:['なるべく低い球を送り、高い打点で打たせない','センターへのロブでコースを絞らせ、自分の前衛に取らせる','右ストレートの展開へ積極的に誘導する'],
+  z:['回り込んだら引っ張ってくる可能性が高い。引っ張りのコースで待つ','バックが苦手な人が多い。ボレーやスマッシュは相手のバック側へ積極的に狙う','前衛の先を通してくるので、早く動きすぎずサイドを空けない'],
+  ng:'高く弾む球（得意な高い打点で叩かれる）'},
+ {id:'H',L:'C',n:'C 低打点強打型',c:'低い打点から縦振りで強打し、前衛に積極的に持ってくる。バックも得意',s:{daten:'low',kyu:{shoot:65,mid:25,lob:5,cut:5},deep:'back',fore:'tate',mawari:'bh',course:'gyaku',q:'flat'},
+  key:'クロスで打ち合って前衛に持ってこさせ、ツイスト・カットで崩す',
+  k:['クロスで打ち合うと前衛に持っていくことが多い。その展開へ誘導する','後衛同士の打ち合いに積極的に乗る','もともと打点が低いので、ツイストやカットがよく効く'],
+  z:['フォアは自分の方に持ってこられることが多い。誘い込むと乗ってきやすい','動くタイミングを遅らせ、誘い込んでボレーを狙う','バックは流し打ちがきれいにできることが多い。流しのコースを狙って出る'],
+  ng:'打ち合いを避けて中途半端な球を送る（前衛へ強打される）'},
+ {id:'C',L:'D',n:'D 中ロブ配球型',c:'縦振りの中ロブで前衛を見て、逆を突きながら組み立てる',s:{kyu:{shoot:25,mid:60,lob:10,cut:5},fore:'tate',course:'gyaku',mawari:'round',daten:'mid',q:'drive'},
+  key:'中ロブを早い打点で叩き返し、組み立てる時間を奪う',
+  k:['中ロブは下がらず早い打点で攻撃的に返す','角度をつけて相手後衛を走らせる','時々シュートで前衛を攻め、中ロブ一辺倒の配球を崩す'],
+  z:['半歩下がり、中ロブのハイボレー・スマッシュを狙う','逆を突いてくるのでフェイント→止まる→取るが効く','2本目の中ロブを狙って出る'],
+  ng:'中ロブに下がって付き合う'},
+ {id:'D',L:'E',n:'E ロブ粘り型',c:'ロブ中心でミスせず、こちらのミスを待つ',s:{kyu:{shoot:10,mid:25,lob:55,cut:10},deep:'back',mawari:'bh',course:'gyaku',daten:'low'},
+  key:'前に入って短い球と角度で前後に揺さぶる',
+  k:['短い球で前に引き出し、次に深い球','ロブはトップ打ちで叩く。焦らず3〜4本かけてよい','無理なエース狙いでミスしない'],
+  z:['スマッシュの準備を最優先、ポジションはやや後ろ','浅いロブは確実に決める','相手が前に出された瞬間に詰める'],
+  ng:'同じロブで根比べ／焦って無理なシュート'},
+ {id:'G',L:'F',n:'F カット多用型',c:'カットで低く滑らせ、短く落として前後に揺さぶってくる',s:{kyu:{shoot:25,mid:20,lob:10,cut:45},daten:'low',mawari:'bh',course:'gyaku',fore:'yoko',q:'slice'},
+  key:'深く高い球で打点を上げ、カットを打ちにくくする',
+  k:['深く高く弾む球で、カットしにくい高い打点にする','カットの後は前に詰める準備。早めに膝を落として低い球に入る','浮いたカットはシュートで攻める'],
+  z:['ボールにスピードがないので、ポジションは下がり目にしておく','積極的にスマッシュを狙う','浮いたカットはポーチでも取れる'],
+  ng:'低く短い球（カットで処理しやすい）'}
+];
+const KY=['shoot','mid','lob','cut'],KC={shoot:'var(--acc)',mid:'var(--court)',lob:'#7ea9dd',cut:'#2a9d8f'},BW={kyu:2};
+const norm=o=>{const s=KY.reduce((a,k)=>a+(+o[k]||0),0);const r={};KY.forEach(k=>r[k]=s?(+o[k]||0)/s*100:0);return r};
+const kyuSum=o=>o?KY.reduce((a,k)=>a+(+o[k]||0),0):0;
+const bOpt=(f,v)=>BF.find(x=>x.id===f).o.find(o=>o[0]===v)[1];
+const kyuText=o=>{const p=norm(o);return KY.filter(k=>p[k]>0).sort((a,b)=>p[b]-p[a]).map(k=>bOpt('kyu',k)+Math.round(p[k])+'%').join(' ')};
+
+/* ================= 前衛データ ================= */
+const ZF=[
+ {id:'kyori',label:'ネットからの距離',hint:'構えている位置',w:2,o:[['near','近い'],['mid','普通'],['far','遠い']]},
+ {id:'poach',label:'ポーチボレー',hint:'',w:2,o:[['high','積極派'],['mid','標準'],['low','慎重派']]},
+ {id:'smash',label:'スマッシュの積極性',hint:'ロブへの反応',w:2,o:[['high','積極的'],['mid','普通'],['low','消極的']]},
+ {id:'ugoki',label:'動き出しのタイミング',hint:'相手後衛が打つ前か、打つ瞬間か',w:2,o:[['early','はやめ'],['just','普通'],['late','おそめ']]},
+ {id:'feint',label:'フェイント',hint:'',w:1,o:[['on','多い'],['off','少ない']]},
+ {id:'follow',label:'フォローの意識',hint:'補助',w:1,o:[['high','高い（拾ってくる）'],['low','低い']]}
+];
+const ZORD={kyori:['near','mid','far'],poach:['high','mid','low'],smash:['high','mid','low'],ugoki:['early','just','late']};
+const ZTIP={
+ kyori:{near:{t:'ネットに近い',k:'頭上へのロブが効く。特にストレートロブでバックハイボレーを打たせる。',z:'ボレーやレシーブは足元に沈める。'},
+  mid:{t:'ネットからの距離が普通',k:'前後どちらにも対応できる位置。沈む球とロブを混ぜ、どちらが苦手かを探る。',z:'足元に沈めた球と浮いた球への反応を見比べる。'},
+  far:{t:'ネットから遠い',k:'ロブは控えめに。低く沈む球でサイドと足元を突く。',z:'短く落とすボレーで前に引き出し、次に頭上を狙う。'}},
+ poach:{high:{t:'ポーチに積極的',k:'クロスの浅い球はすぐ取られる。クロスは深く、または動いた逆へ。',z:'相手がポーチに出た後のオープンスペースをカバーする。'},
+  mid:{t:'ポーチは標準',k:'甘い球のときだけ出てくる。浮き球を作らないことを優先。',z:'自分の後衛が浮かせた次の球は、ポーチされる前提で構える。'},
+  low:{t:'ポーチに慎重',k:'クロスは安心して打てる。後衛勝負に持ち込む。',z:'自分から積極的にポーチに出て、前衛で点を取る。'}},
+ smash:{high:{t:'スマッシュに積極的',k:'中途半端なロブ・中ロブは厳禁。上げるなら深く。',z:'スマッシュを打たれた後のフォロー位置を準備しておく。'},
+  mid:{t:'スマッシュは普通',k:'深いロブは有効、浅いロブは叩かれる。深さで勝負。',z:'ロブで下げたときに前に詰める準備。'},
+  low:{t:'スマッシュに消極的',k:'ロブで頭上を越すのが一番の攻め。',z:'ロブで下げた後、空いたスペースに詰める。'}},
+ ugoki:{early:{t:'動き出しがはやめ',k:'打点を少し遅らせ、動いた逆や、動いた後に空いたスペースへ打つ。',z:'ボレー戦では、相手の動き出しの逆へ流す。'},
+  just:{t:'動き出しが普通（打つ瞬間）',k:'同じフォームで打ち分け、コースを最後まで隠す。',z:'ペアでサインを使い、後衛のコースを事前に決めておく。'},
+  late:{t:'動き出しがおそめ・ほぼ動かない',k:'前衛のサイドぎりぎりを通しても取られにくい。サイドを抜く。',z:'相手前衛は出てこないので、自分の前衛が積極的にポーチして主導権を取る。'},
+ },
+ feint:{on:{t:'フェイントが多い',k:'前衛を見ないで、事前に決めたコースへ打ち切る。',z:'後衛に「打ち切れ」と声をかける。自分もフェイントに釣られない。'},
+  off:{t:'フェイントが少ない',k:'前衛の最初の動きをそのまま信じてよい。動いた逆やスペースを突く。',z:'相手前衛の動き出しを見て、次のボレーのコースを読める。'}},
+ follow:{high:{t:'フォローの意識が高い',k:'1本では決まらない前提で、浮いたフォローの次を狙う。',z:'フォローボレーは浮きやすい。次の球を叩く。'},
+  low:{t:'フォローの意識が低い',k:'前衛の正面への強打が有効（取れない・甘く返る）。',z:'相手前衛の正面へのボレーが決まりやすい。'}},
+ mamori:{st:{t:'ストレートを固めている',k:'ストレートは取られやすい。クロスとセンターで組み立てる。',z:'センターに来る球のケアを厚めにする。'},
+  ce:{t:'センター・クロスを優先している',k:'ストレートが空きやすい。勝負所でストレートを抜く。',z:'ボレーはセンターだと取られる。サイドへ。'}},
+ nigate:{back:{t:'バックボレーが苦手',k:'前衛のバック側を狙って打つ。ロブもバック側へ。',z:'ボレーやスマッシュも相手前衛のバック側へ。'},
+  foot:{t:'足元のボレーが苦手',k:'低く沈む球を前衛の足元へ。',z:'ボレーは足元に沈める。'},
+  body:{t:'正面のボレーが苦手',k:'体の正面への強打が有効。',z:'ボレー戦では正面へ。'}}
+};
+const ZT=[
+ {id:'1',n:'① 前詰めポーチ型',c:'ネットに近く、相手後衛が打つ前に動き出してクロスを取りに来る',s:{kyori:'near',poach:'high',smash:['low','mid'],ugoki:'early',follow:'low'},
+  key:'頭上へのロブで下げ、早い動き出しの逆を突く',
+  k:['頭上へのロブ（特にストレートロブ）で下げる','打点を少し遅らせ、動き出した逆（ストレート）や動いた後のスペースへ','クロスは深く。浅くて速いクロスは格好の獲物'],
+  z:['ボレーやレシーブは足元に沈める（前に詰めている分、足元が弱い）','相手がポーチに出た後のオープンスペースをカバーする','ロブで下げた後は前に詰めて次を取る'],
+  ng:'浅くて速いクロスを単調に打つ'},
+ {id:'2',n:'② 攻撃オールラウンド型',c:'普通の距離から、ポーチもスマッシュも積極的に取りに来る。実力者に多い',s:{kyori:'mid',poach:'high',smash:'high',ugoki:['early','just'],feint:'off'},
+  key:'前衛に触らせない深いクロスで後衛勝負。中途半端な球を出さない',
+  k:['前衛に触らせない深いクロスを基本にする','ときどき前衛アタックで正面を突き、出足を鈍らせる','決まった弱点が少ないので、ミスをしないことを優先'],
+  z:['レシーブで前衛アタックを入れる','相手前衛がポーチに出た後のフォローに備える','ボレー戦では足元に沈め、浮かせない'],
+  ng:'中途半端な中ロブ（スマッシュの的）'},
+ {id:'3',n:'③ スマッシュ型',c:'ネットから遠めで、ロブや中ロブが上がるのを待ってスマッシュを狙う',s:{kyori:'far',poach:['low','mid'],smash:'high',ugoki:'just'},
+  key:'ロブを控え、低く沈む球で足元とサイドを突く',
+  k:['ロブは控えめに。上げるならクロスに深く','低く沈むシュートでサイドや足元を突く','ストレートは低いパッシングで'],
+  z:['ボレーは足元に沈める','短く落とすボレーで前に引き出し、次に頭上を狙う','前に引き出した瞬間に詰める'],
+  ng:'浅いロブ・中ロブ'},
+ {id:'4',n:'④ ネット張り付き型',c:'ネットに近く、正面とサイドのボレーで止める。スマッシュは消極的',s:{kyori:'near',poach:['low','mid'],smash:'low',ugoki:['late','just']},
+  key:'ストレートロブでバックハイボレーを打たせて下げる',
+  k:['ストレートロブで頭上を越し、バックハイボレーを打たせる','下がらせたら足元へ沈める','低くて速い球を正面やサイドに打たない'],
+  z:['ロブで下げた後の空いたスペースへ詰める','相手のハイボレーは浅くなりやすいので前で待つ','ボレー戦には付き合わず、ロブで外す'],
+  ng:'低くて速い球を正面やサイドに打つ'},
+ {id:'5',n:'⑤ 守備・フォロー型',c:'自分からはほとんど出ず、拾ってつなぐ。ミスが少ない',s:{kyori:['mid','far'],poach:'low',smash:'mid',ugoki:'late',feint:'off',follow:'high'},
+  key:'前衛はほぼ出てこない。クロスで後衛勝負をし、自分の前衛が決めに行く',
+  k:['前衛はほぼ出てこないので、クロスで後衛勝負','角度をつけて相手後衛を走らせる','チャンスボールはセンターへ'],
+  z:['相手のフォローボレーは浮きやすい。次の球を叩く','自分から積極的にポーチに出て点を取る','相手前衛の正面に集めてもつながれるだけ。空いているスペースへ'],
+  ng:'前衛を警戒しすぎてクロスが甘くなる'},
+ {id:'6',n:'⑥ 読み・引きつけ型',c:'打つ瞬間まで動かず、コースを読んで出てくる。フェイントが多い',s:{kyori:'mid',poach:['mid','high'],smash:'mid',ugoki:'just',feint:'on'},
+  key:'コースを最後まで隠す。崩された体勢では無理に狙わない',
+  k:['同じフォームで打ち分け、コースを打つ瞬間まで隠す','苦しい体勢では深い中ロブで立て直す','フェイントに惑わされず、決めたコースへ打ち切る'],
+  z:['ペアで事前にコースを決めておく（サインを使う）','読まれていると感じたら、一度前衛の正面に打って流れを切る','ボレー戦ではフェイントに反応せず、正面をケアする'],
+  ng:'前衛を見すぎて、打つ途中でコースを変える'}
+];
+
+/* ================= ペア相性 ================= */
+const MX={A:'◎◎○△△○',B:'◎◎○○△◎',H:'○◎○○△○',C:'△◎◎△○○',D:'×○○○◎△',G:'◎◎○○△◎'};
+const SYM={'◎':'最適','○':'良い','△':'噛み合いにくい','×':'弱点が出る'},VAL={'◎':3,'○':2,'△':1,'×':0};
+const sym=(b,f)=>{const i=ZT.findIndex(x=>x.id===f);return MX[b]&&i>=0?MX[b][i]:''};
+const PT=[
+ {n:'スピード型',b:['A','B'],f:['1'],key:'ロブで前衛を下げ、後衛を走らせる',k:['前衛の頭上へストレートロブを上げ、走らせた次は低い球','Aにはカットやツイストを混ぜて体勢を崩す','速い球で打ち合わない'],z:['ボレーは前衛の足元に沈める','ポーチに出られた後のオープンをカバーする'],ng:'浅くて速いクロスで打ち合う'},
+ {n:'打ち合い型',b:['H'],f:['2'],key:'クロスの打ち合いに付き合わず、リズムを崩す',k:['ツイストとカットでCの低い打点をさらに低くする','中途半端な球を送らない（前衛へ強打される）'],z:['レシーブで前衛アタックを入れ、②の出足を止める','相手後衛のバックの流しのコースを狙って出る'],ng:'中途半端な中ロブ'},
+ {n:'組み立て型',b:['C'],f:['2','3'],key:'中ロブを早い打点で低く返し、スマッシュの球を作らせない',k:['下がらずに中ロブを叩き返す','浅いロブは絶対に上げない'],z:['相手の中ロブにはハイボレーで先に触る','逆を突いてくるので、フェイント→止まる→取る'],ng:'中ロブに下がって付き合う／浅いロブ'},
+ {n:'粘り壁型',b:['D'],f:['5'],key:'自分たちの前衛で決める（長期戦を覚悟）',k:['短い球で後衛を前に引き出し、次に深い球','焦って打ち抜こうとしない。3〜4本かけてよい'],z:['積極的にポーチに出る','⑤のフォローボレーは浮くので次を叩く'],ng:'焦って無理なシュート'},
+ {n:'揺さぶり型',b:['G'],f:['1','2'],key:'深く高い球でカットを打ちにくくし、持ち上げた球を作らない',k:['深く高く弾む球で、カットしにくい高い打点にする','低い打点で取らされたら、ポーチされない高さの中ロブで深く返す'],z:['カットの次に来る短い球に備える','相手前衛のポーチ後のスペースに備える'],ng:'低く短い球（カットで処理される）'},
+ {n:'崩して読む型',b:['B','G'],f:['6'],key:'崩された体勢では無理にコースを狙わない',k:['苦しいときは深い中ロブで立て直す','いい体勢のときだけ、同じフォームから打ち分ける'],z:['ペアで事前にコースを決めて、フェイントに惑わされず打ち切らせる','相手前衛の正面をケアする'],ng:'崩れた体勢から前衛の逆を狙う'}
+];
+const ptOf=(b,f)=>PT.find(p=>p.b.includes(b)&&p.f.includes(f));
+function weak(b,f){
+ if(f==='1'&&(b==='C'||b==='D'))return'前衛の頭上が空いています。ロブを中心に攻めれば、ペアが崩れます。';
+ if(f==='5'&&'ABHG'.includes(b))return'後衛が一人で点を取ろうとして無理をします。粘って後衛のミスを待ちます。';
+ if(b==='A'&&f==='4')return'Aを走らせてミスを待ち、④の頭上へロブを上げます（スマッシュに消極的）。';
+ if(b==='C'&&f==='4')return'中ロブの展開で④の頭上が弱点になります。④の頭上へ中ロブ・ロブを集めます。';
+ if(b==='D'&&f==='6')return'Eのロブでこちらの後衛に時間ができます。ロブが上がったら前衛の動きを見てから、逆へ打ちます。';
+ return'';
+}
+function source(b,f){
+ const atk='ABHG'.includes(b);
+ if(f==='1'||f==='2')return'得点源は前衛のポーチ'+(atk?'と、それを生む後衛の攻撃':'')+'。';
+ if(f==='3')return'得点源は前衛のスマッシュ。ロブ・中ロブを上げさせないことが優先。';
+ if(f==='6')return'得点源は前衛の読み。コースを読ませないことが優先。';
+ if(atk)return'得点源は後衛。前衛はつなぐ役なので、後衛への対策を優先。';
+ return'得点源が少ないペア（粘り）。自分たちから決めに行く。';
+}
+const BS=[
+ ['乱打・アップで見る','試合前に分かることを先に埋める。',['打点の高さ（膝〜腰／腰〜胸／胸〜肩）','フォアのスイング（縦振りか横振りか）','球質（ドライブ／フラット／スライス）。バウンド後に伸びるか、まっすぐか、止まるか']],
+ ['最初の2〜3本のラリーで見る','相手の「基本の球」を確認する。',['球種の割合（シュート／中ロブ／ロブ／カット）。10本中何本かを数えるつもりで','深い球を送って、ライジングか下がるか']],
+ ['バック側に2〜3本送って見る','後衛がわざと送って確認する。',['回り込むか、バックで打つか','バックの球が浅い・単調なら弱点として記録']],
+ ['前衛が一度動いて見る','前衛が早めに動く（またはフェイントを入れる）。',['動いた先の手前を抜いてくる→前衛の先を通すタイプ','動いた逆に打ってくる→前衛の逆に打つタイプ']],
+ ['チェンジコートで作戦を確認','ここまでの観察を「診断」に入れ、ペアで最優先の一手を1つだけ決める。',['作戦は1つに絞る','効かなければ2番目に近いタイプの作戦に切り替える']]
+];
+const ZS=[
+ ['乱打・アップで見る','試合前にストローク力を確かめる。',['ストロークが安定しているか、強く打てるか','ストロークが弱ければ、ロブで下げてストローク戦に持ち込む作戦が使える']],
+ ['最初のポイントで見る','ポーチに出てくるかどうかと、構える位置をチェックする。',['最初から出てくれば、ポーチは積極派','出てきたときの動き出し（はやめ／普通／おそめ）も見ておく','ネットからの距離（構える位置が近いか、普通か、遠いか）']],
+ ['ロブを上げて見る','後衛がわざと1本ロブを上げて、スマッシュの積極性を確かめる。',['下がってスマッシュを狙ってくれば積極的','見送ったり、ハイボレーでつなぐだけなら消極的']],
+ ['ラリー中に見る','前衛が下がって、こちらの前衛を見ているかを確認する。',['下がってこちらの前衛を見ていれば、フォローの意識が高い','見ていなければフォローの意識は低く、前衛の正面へのボレーが決まりやすい']],
+ ['チェンジコートで作戦を確認','後衛・前衛の診断と「ペア対策」を見て、最優先の一手を1つだけ決める。',['効かなければ2番目に近いタイプの作戦に切り替える']]
+];
+
+/* ================= 共通 ================= */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=id=>document.getElementById(id);
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+const zOpt=(f,v)=>ZF.find(x=>x.id===f).o.find(o=>o[0]===v)[1];
+const bName=id=>(BT.find(x=>x.id===id)||{}).n||'未診断';
+const zName=id=>(ZT.find(x=>x.id===id)||{}).n||'未診断';
+const now=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const flash=(el,t,err)=>{el.textContent=t;el.classList.toggle('err',!!err)};
+
+let bsel=ld('stb-sel-v1',{});if(typeof bsel.kyu==='string')bsel.kyu={[bsel.kyu]:7};
+let zsel=ld('stz-sel-v1',{});if(zsel.ugoki==='feint'){delete zsel.ugoki;zsel.feint='on'}delete zsel.mamori;delete zsel.nigate;
+let pair=ld('stz-pair-v1',{});
+
+/* ================= チームの保存（共有DB／この端末） ================= */
+const COLS=['members'];
+const D={members:ld('stt-members',[])};
+let DB=null,stState='local';
+const ST={local:['この端末だけに保存しています',''],loading:['チームのデータを読み込み中…',''],slow:['チームのデータにまだ接続できません。表示が古い可能性があります','warn'],shared:['チームで共有中：このページを共有された人は全員、同じメンバー一覧を見られます','on'],error:['チームのデータを読み込めませんでした','warn']};
+function setSt(s){stState=s;document.querySelectorAll('[data-st]').forEach(e=>{e.textContent=ST[s][0];e.className='dbst '+ST[s][1]})}
+const sorters={members:(a,b)=>(a.ts||0)-(b.ts||0)};
+function errText(e){const c=e&&e.code;if(c==='invalid_argument')return'保存できませんでした（閲覧だけの権限では保存できません）';if(c==='quota_exceeded')return'保存できる上限に達しました。古い記録を削除してください';return'保存できませんでした。通信状態を確認して、もう一度お試しください'}
+async function put(col,obj){
+ const {id,...body}=obj;
+ if(DB){try{await DB.collection(col).doc(id).set(body);return true}catch(e){return errText(e)}}
+ const a=D[col],i=a.findIndex(x=>x.id===id);if(i>=0)a[i]={...obj};else a.push({...obj});a.sort(sorters[col]);sv('stt-'+col,a);onData(col);return true;
+}
+async function del(col,id){
+ if(DB){try{await DB.collection(col).doc(id).delete();return true}catch(e){return errText(e)}}
+ D[col]=D[col].filter(x=>x.id!==id);sv('stt-'+col,D[col]);onData(col);return true;
+}
+async function initDB(){
+ let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){d=null}
+ if(!d){setSt('local');return}
+ DB=d;setSt('loading');const ok={};
+ COLS.forEach(c=>{
+  const tm=setTimeout(()=>{if(stState==='loading')setSt('slow')},10000);
+  DB.collection(c).onSnapshot(s=>{
+   D[c]=s.docs.map(x=>({...x.data(),id:x.id})).sort(sorters[c]);
+   if(!s.metadata.fromCache){clearTimeout(tm);ok[c]=1;if(COLS.every(k=>ok[k]))setSt('shared')}
+   onData(c);
+  },()=>{clearTimeout(tm);setSt('error')});
+ });
+}
+function onData(c){
+ if(c==='members'){renderMembers();renderAisho();if(who){renderBRes();renderZRes();renderWho()}}
+}
+const memByPos=p=>D.members.filter(m=>m.pos===p||m.pos==='both');
+
+/* ================= 後衛診断 ================= */
+function bScore(){
+ const keys=Object.keys(bsel);let tot=0;keys.forEach(k=>tot+=(BW[k]||1));
+ return BT.map(t=>{let s=0;keys.forEach(k=>{const w=BW[k]||1,sg=t.s[k];if(sg===undefined)s+=w*.4;else if(k==='kyu'){const a=norm(bsel.kyu),b=norm(sg);s+=w*(1-KY.reduce((d,x)=>d+Math.abs(a[x]-b[x]),0)/200)}else{const vs=[].concat(sg);if(vs.includes(bsel[k]))s+=w;else if(BORD[k]){const i=BORD[k].indexOf(bsel[k]);if(vs.some(v=>Math.abs(BORD[k].indexOf(v)-i)===1))s+=w*.5}}});return{t,p:tot?Math.round(s/tot*100):0}}).sort((a,b)=>b.p-a.p);
+}
+const ratioBar=o=>{const p=norm(o);return KY.filter(k=>p[k]>0).map(k=>`<i style="width:${p[k]}%;background:${KC[k]}" title="${bOpt('kyu',k)}">${p[k]>=14?bOpt('kyu',k):''}</i>`).join('')};
+function renderBFacs(){
+ $('bfacs').innerHTML=BF.map(f=>f.ratio?`<div class="fac"><h3>${f.label}<small>${f.hint}</small></h3><div class="rbar" id="rbar"></div>${f.o.map(o=>`<div class="rg"><label for="r-${o[0]}"><b style="background:${KC[o[0]]}"></b>${o[1]}</label><input type="range" id="r-${o[0]}" data-k="${o[0]}" min="0" max="10" step="1" value="${(bsel.kyu||{})[o[0]]||0}"><output id="o-${o[0]}"></output></div>`).join('')}<p class="rh">スライダーは「どれくらい打つか」の目安。合計は自動で100%に換算します。</p></div>`
+ :`<div class="fac"><h3>${f.label}<small>${f.hint}</small></h3><div class="seg">${f.o.map(o=>`<button type="button" data-f="${f.id}" data-v="${o[0]}" aria-pressed="${bsel[f.id]===o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('');
+ updRatio();
+}
+function updRatio(){const o=bsel.kyu||{},p=norm(o),has=kyuSum(o)>0;$('rbar').innerHTML=has?ratioBar(o):'<span>未入力</span>';KY.forEach(k=>$('o-'+k).textContent=has?Math.round(p[k])+'%':'–')}
+/* チームのメンバーを診断しているとき */
+let who=null,stash=null,regMsg='',pendingId;
+const lastWho={b:'',z:''};
+const whoM=()=>who&&D.members.find(m=>m.id===who.id);
+const saveB=()=>{if(!(who&&who.kind==='b'))sv('stb-sel-v1',bsel)};
+const saveZ=()=>{if(!(who&&who.kind==='z'))sv('stz-sel-v1',zsel)};
+/* チーム内の診断タブに入る・出る */
+function enterTeam(kind,id){
+ if(who&&who.kind!==kind)endDiag(true);
+ if(!who){who={kind,id:''};if(kind==='b'){stash=bsel;bsel={}}else{stash=zsel;zsel={}}id=id??lastWho[kind]}
+ if(id!==undefined&&id!==null)pickWho(id);
+ rerenderDiag();
+}
+function pickWho(id){
+ who.id=id;lastWho[who.kind]=id;regMsg='';
+ const m=whoM();
+ if(who.kind==='b')bsel=m?JSON.parse(JSON.stringify(m.bf||{})):{};else zsel=m?{...(m.zf||{})}:{};
+}
+function endDiag(quiet){
+ if(!who)return;
+ if(who.kind==='b')bsel=stash||{};else zsel=stash||{};
+ who=null;stash=null;if(!quiet)rerenderDiag();
+}
+function startDiag(kind,id){pendingId=id;const h=kind==='b'?'#tkoue':'#tzenei';if(location.hash===h)route();else location.hash=h}
+function rerenderDiag(){renderBFacs();renderBRes();renderZFacs();renderZRes();renderWho()}
+function renderWho(){
+ ['b','z'].forEach(k=>{
+  const on=who&&who.kind===k,m=on&&whoM();
+  if(on){
+   const L=memByPos(k==='b'?'back':'front');
+   $(k+'who').innerHTML=L.length?`<div class="pick"><label for="who-${k}">診断するメンバー</label><select id="who-${k}" data-who="${k}"><option value="">選んでください</option>${L.map(x=>`<option value="${esc(x.id)}"${x.id===who.id?' selected':''}>${esc(x.name)}（${k==='b'?esc(bName(x.b)):esc(zName(x.f))}）</option>`).join('')}</select></div>`
+    :`<div class="pick"><p style="margin:0">${k==='b'?'後衛':'前衛'}のメンバーがまだいません。<a href="#members">メンバー</a>で登録してください。</p></div>`;
+  }else $(k+'who').innerHTML='';
+  $(k+'hd').textContent=on?(m?`${m.name}さんの特徴をタップ`:'メンバーを選んで、特徴をタップ'):(k==='b'?'相手後衛の特徴をタップ':'相手前衛の特徴をタップ');
+  $(k==='b'?'bnext':'znext').hidden=!!on;
+ });
+}
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-who]');if(!s||!who)return;pickWho(s.value);rerenderDiag()});
+function regBox(kind,typeId,typeName){
+ if(!who||who.kind!==kind)return'';
+ const m=whoM();
+ if(!m)return`<div class="reg"><h4>メンバーのタイプとして登録</h4><p style="margin:0">上の「診断するメンバー」で、登録する人を選んでください。</p></div>`;
+ return`<div class="reg"><h4>${esc(m.name)}さんのタイプとして登録</h4><p style="color:inherit;font-size:14px;margin:0 0 8px">チームメイトの場合、上の対策は「相手からこう対策されやすい」という目安として使えます。</p><div class="row"><button class="btn pri" type="button" data-reg="${kind}" data-type="${typeId}">「${typeName}」で登録</button></div><p id="regmsg-${kind}" class="msg">${esc(regMsg)}</p></div>`;
+}
+function renderBRes(){
+ const res=$('bres'),ft=$('bftips'),n=Object.keys(bsel).length;
+ if(!n){res.innerHTML='<h2 style="font-size:24px">まだ特徴が選ばれていません</h2><p class="empty">乱打や最初の1〜2ゲームで見えた特徴を左（スマホでは上）からタップ。2〜3個でもタイプが絞れます。迷ったら「観察ガイド」の順番で見てください。</p>';ft.innerHTML='';return}
+ const r=bScore(),b=r[0],t=b.t;
+ res.innerHTML=`<div class="top"><h2>${t.n}</h2><span class="pct">${b.p}%</span></div><p class="catch">${t.c}</p>
+ <div class="key"><span>最優先の一手</span>${t.key}</div>
+ <div class="two"><div class="box"><h4>自分の後衛</h4><ul>${li(t.k)}</ul></div><div class="box"><h4>自分の前衛</h4><ul>${li(t.z)}</ul></div></div>
+ <div class="ng"><b>やってはいけない：</b>${t.ng}</div>
+ <div class="bars">${r.map(x=>`<div class="bar"><span>${x.t.n}</span><span class="tr"><i style="width:${x.p}%;${x===b?'background:var(--acc)':''}"></i></span><span>${x.p}%</span></div>`).join('')}</div>
+ ${n<3?'<p class="alt">選んだ特徴が少ないので判定は目安です。下の「特徴ごとの対策」を優先してください。</p>':(r[1].p>=b.p-10?`<p class="alt">「${r[1].t.n}」とも近いです。もう1つ特徴が見えたら判定し直してください。</p>`:'')}
+ ${regBox('b',t.id,t.n)}`;
+ const tips=[];
+ Object.entries(bsel).forEach(([k,v])=>{if(k==='kyu'){const p=norm(v);KY.filter(x=>p[x]>=(x==='cut'?20:30)).sort((a,b)=>p[b]-p[a]).forEach(x=>tips.push({...BTIP.kyu[x],t:BTIP.kyu[x].t+`（${Math.round(p[x])}%）`}))}else tips.push(BTIP[k][v])});
+ ft.innerHTML='<h3>特徴ごとの対策</h3>'+tips.map(x=>`<div class="ft"><b>${x.t}</b><p><em>後衛</em> ${x.k}</p><p><em>前衛</em> ${x.z}</p></div>`).join('');
+}
+$('bfacs').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const f=b.dataset.f,v=b.dataset.v;if(bsel[f]===v)delete bsel[f];else bsel[f]=v;saveB();renderBFacs();renderBRes()});
+$('bfacs').addEventListener('input',e=>{const r=e.target.closest('input[data-k]');if(!r)return;const o={...(bsel.kyu||{})};o[r.dataset.k]=+r.value;if(kyuSum(o)>0)bsel.kyu=o;else delete bsel.kyu;saveB();updRatio();renderBRes()});
+$('breset').addEventListener('click',()=>{bsel={};saveB();renderBFacs();renderBRes()});
+
+/* ================= 前衛診断 ================= */
+const ZW=k=>(ZF.find(x=>x.id===k)||{}).w||0;
+function zScore(){
+ const keys=Object.keys(zsel).filter(k=>ZW(k)>0);let tot=0;keys.forEach(k=>tot+=ZW(k));
+ return ZT.map(t=>{let s=0;keys.forEach(k=>{const w=ZW(k),sg=t.s[k];if(sg===undefined){s+=w*.4;return}const vs=[].concat(sg);if(vs.includes(zsel[k]))s+=w;else if(ZORD[k]){const i=ZORD[k].indexOf(zsel[k]);if(i>=0&&vs.some(v=>{const j=ZORD[k].indexOf(v);return j>=0&&Math.abs(j-i)===1}))s+=w*.5}});return{t,p:tot?Math.round(s/tot*100):0}}).sort((a,b)=>b.p-a.p);
+}
+const zMain=()=>Object.keys(zsel).filter(k=>ZW(k)>0).length;
+function renderZFacs(){$('zfacs').innerHTML=ZF.map(f=>`<div class="fac"><h3>${f.label}<small>${f.hint}</small></h3><div class="seg">${f.o.map(o=>`<button type="button" data-f="${f.id}" data-v="${o[0]}" aria-pressed="${zsel[f.id]===o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}
+function renderZRes(){
+ const res=$('zres'),ft=$('zftips'),n=zMain();
+ const tips=Object.entries(zsel).filter(([k,v])=>ZTIP[k]&&ZTIP[k][v]).map(([k,v])=>ZTIP[k][v]);
+ ft.innerHTML=tips.length?'<h3>特徴ごとの対策</h3>'+tips.map(x=>`<div class="ft"><b>${x.t}</b><p><em>後衛</em> ${x.k}</p><p><em>前衛</em> ${x.z}</p></div>`).join(''):'';
+ if(!n){res.innerHTML='<h2 style="font-size:24px">まだ特徴が選ばれていません</h2><p class="empty">乱打や最初の1〜2ゲームで見えた特徴を左（スマホでは上）からタップ。上の4項目のうち2〜3個でもタイプが絞れます。</p>';return}
+ const r=zScore(),b=r[0],t=b.t;
+ res.innerHTML=`<div class="top"><h2>${t.n}</h2><span class="pct">${b.p}%</span></div><p class="catch">${t.c}</p>
+ <div class="key"><span>最優先の一手</span>${t.key}</div>
+ <div class="two"><div class="box"><h4>自分の後衛</h4><ul>${li(t.k)}</ul></div><div class="box"><h4>自分の前衛</h4><ul>${li(t.z)}</ul></div></div>
+ <div class="ng"><b>やってはいけない：</b>${t.ng}</div>
+ <div class="bars">${r.map(x=>`<div class="bar"><span>${x.t.n}</span><span class="tr"><i style="width:${x.p}%;${x===b?'background:var(--acc)':''}"></i></span><span>${x.p}%</span></div>`).join('')}</div>
+ ${n<3?'<p class="alt">選んだ主軸の特徴が少ないので判定は目安です。下の「特徴ごとの対策」を優先してください。</p>':(r[1].p>=b.p-10?`<p class="alt">「${r[1].t.n}」とも近いです。もう1つ特徴が見えたら判定し直してください。${(t.id==='2'&&r[1].t.id==='6')||(t.id==='6'&&r[1].t.id==='2')?'②と⑥は、ロブに積極的に下がって叩いてくれば②、ネット前の勝負が中心なら⑥です。':''}</p>`:'')}
+ ${regBox('z',t.id,t.n)}`;
+}
+$('zfacs').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const f=b.dataset.f,v=b.dataset.v;if(zsel[f]===v)delete zsel[f];else zsel[f]=v;saveZ();renderZFacs();renderZRes()});
+$('zreset').addEventListener('click',()=>{zsel={};saveZ();renderZFacs();renderZRes()});
+async function doReg(kind,typeId){
+ const m=whoM();if(!m||who.kind!==kind)return;
+ const u={...m,upd:Date.now()};
+ if(kind==='b'){u.b=typeId;u.bf=JSON.parse(JSON.stringify(bsel));if(u.pos==='front')u.pos='both'}else{u.f=typeId;u.zf={...zsel};if(u.pos==='back')u.pos='both'}
+ const r=await put('members',u);
+ regMsg=r===true?`${m.name}さんを「${kind==='b'?bName(typeId):zName(typeId)}」で登録しました。続けて別のメンバーを選べます。`:r;
+ const el=$('regmsg-'+kind);if(el)flash(el,regMsg,r!==true);
+ renderWho();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-reg]');if(b)doReg(b.dataset.reg,b.dataset.type)});
+
+/* ================= ペア対策 ================= */
+const curB=()=>pair.bManual?pair.b:(Object.keys(bsel).length?bScore()[0].t.id:(pair.b||''));
+const curF=()=>pair.fManual?pair.f:(zMain()?zScore()[0].t.id:(pair.f||''));
+const segBtns=(attr,list,cur)=>list.map(o=>`<button type="button" ${attr}="${o[0]}" aria-pressed="${cur===o[0]}">${o[1]}</button>`).join('');
+function renderPair(){
+ const f=curF(),b=curB();
+ $('pb').innerHTML=segBtns('data-pb',BT.map(x=>[x.id,x.n]),b);
+ $('pf').innerHTML=segBtns('data-pf',ZT.map(x=>[x.id,x.n]),f);
+
+ const rows=[b?row(BT.find(x=>x.id===b),bSig):'',f?row(ZT.find(x=>x.id===f),zSig):''].join('');
+ $('ptypewrap').hidden=!rows;document.querySelector('#ptype tbody').innerHTML=rows;
+ const el=$('pres');
+ if(!b||!f){el.innerHTML=`<h2 style="font-size:24px">相手ペアを選んでください</h2><p class="empty">${!b?'相手後衛は「後衛診断」で特徴を入れるか、ボタンで選びます。':''}${!f?'相手前衛は「前衛診断」で特徴を入れるか、ボタンで選びます。':''}</p>`;return}
+ const ft=ZT.find(x=>x.id===f),bt=BT.find(x=>x.id===b),s=sym(b,f),pt=ptOf(b,f),wk=weak(b,f);
+ const own=zMain()&&zScore()[0].t.id===f,ug=own&&zsel.ugoki?ZTIP.ugoki[zsel.ugoki]:null,fe=own&&zsel.feint==='on'?ZTIP.feint.on:null;
+ el.innerHTML=`<div class="top"><h2>${pt?pt.n:'ペア対策'}</h2><span class="sym" title="${SYM[s]}">${s}</span></div>
+ <p class="catch">${bt.n} × ${ft.n}（ペアの相性：${SYM[s]}）</p>
+ <div class="key"><span>最優先の一手</span>${pt?pt.key:(wk||'ペアの得点源を断つ。ぶつかったら崩しやすいほうに集中')}</div>
+ ${pt?`<div class="two"><div class="box"><h4>自分の後衛</h4><ul>${li(pt.k)}</ul></div><div class="box"><h4>自分の前衛</h4><ul>${li(pt.z)}</ul></div></div><div class="ng"><b>やってはいけない：</b>${pt.ng}</div>`:''}
+ ${wk&&pt?`<div class="note"><b>狙い所：</b>${wk}</div>`:''}
+ <div class="note"><b>得点源：</b>${source(b,f)}<br><span style="color:var(--mute);font-size:14px">対策がぶつかったら ①得点源への対策を優先 ②迷ったら崩しやすいほうに集中</span></div>
+ ${ug?`<div class="note"><b>${ug.t}：</b>${ug.k}</div>`:''}${fe?`<div class="note"><b>${fe.t}：</b>${fe.k}</div>`:''}
+`;
+}
+$('v-pair').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pb){if(curB()===b.dataset.pb&&pair.bManual){pair.b='';pair.bManual=false}else{pair.b=b.dataset.pb;pair.bManual=true}}
+ else if(b.dataset.pf){if(curF()===b.dataset.pf&&pair.fManual){pair.f='';pair.fManual=false}else{pair.f=b.dataset.pf;pair.fManual=true}}
+ else return;
+ sv('stz-pair-v1',pair);renderPair();
+});
+
+/* ================= 早見表・ガイド ================= */
+const bSig=t=>Object.entries(t.s).map(([k,v])=>k==='kyu'?`<div class="rbar sm">${ratioBar(v)}</div>`:[].concat(v).map(x=>`<span>${bOpt(k,x)}</span>`).join('')).join('');
+const short={kyori:'距離',poach:'ポーチ',smash:'スマッシュ',ugoki:'動き出し',feint:'フェイント',follow:'フォロー'};
+const zSig=t=>Object.entries(t.s).map(([k,v])=>[].concat(v).map(x=>`<span>${short[k]}：${zOpt(k,x)}</span>`).join('')).join('');
+const row=(t,sig)=>`<tr><td>${t.n}<small>${t.c}</small></td><td><div class="tags">${sig(t)}</div></td><td><b>${t.key}</b></td><td><ul>${li(t.k)}</ul></td><td><ul>${li(t.z)}</ul></td><td>${t.ng}</td></tr>`;
+document.querySelector('#btbl tbody').innerHTML=BT.map(t=>row(t,bSig)).join('');
+document.querySelector('#ztbl tbody').innerHTML=ZT.map(t=>row(t,zSig)).join('');
+$('utbl').innerHTML=[...Object.values(ZTIP.ugoki),ZTIP.feint.on].map(x=>`<div class="ft"><b>${x.t}</b><p><em>後衛</em> ${x.k}</p><p><em>前衛</em> ${x.z}</p></div>`).join('');
+document.querySelector('#ptbl tbody').innerHTML=PT.map(p=>`<tr><td>${p.n}</td><td>${p.b.map(x=>BT.find(t=>t.id===x).L).join('・')} × ${p.f.map(x=>'①②③④⑤⑥'[+x-1]).join('・')}</td><td><b>${p.key}</b></td><td><ul>${li(p.k)}</ul></td><td><ul>${li(p.z)}</ul></td></tr>`).join('');
+const steps=S=>S.map((s,i)=>`<div class="st"><div class="n">${i+1}</div><div><h3>${s[0]}</h3><p>${s[1]}</p><ul>${li(s[2])}</ul></div></div>`).join('');
+$('bsteps').innerHTML=steps(BS);$('zsteps').innerHTML=steps(ZS);
+document.querySelector('#v-hayami .jump').addEventListener('click',e=>{const a=e.target.closest('a[data-j]');if(!a)return;e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth'})});
+
+/* ================= チームのペア相性 ================= */
+let tsel=null;const tp={b:'',f:''};
+function renderAisho(){
+ const BM=memByPos('back'),FM=memByPos('front');
+ const bm=id=>BM.filter(m=>m.b===id),fm=id=>FM.filter(m=>m.f===id);
+ const cnt=(b,f)=>{let n=0;bm(b).forEach(x=>fm(f).forEach(y=>{if(x.id!==y.id)n++}));return n};
+ if(tp.b&&!BM.some(m=>m.id===tp.b))tp.b='';if(tp.f&&!FM.some(m=>m.id===tp.f))tp.f='';
+ $('tp-b').innerHTML='<option value="">選んでください</option>'+BM.map(m=>`<option value="${esc(m.id)}"${m.id===tp.b?' selected':''}>${esc(m.name)}（${esc(bName(m.b))}）</option>`).join('');
+ $('tp-f').innerHTML='<option value="">選んでください</option>'+FM.map(m=>`<option value="${esc(m.id)}"${m.id===tp.f?' selected':''}>${esc(m.name)}（${esc(zName(m.f))}）</option>`).join('');
+ const pb=BM.find(m=>m.id===tp.b),pf=FM.find(m=>m.id===tp.f);
+ if(pb&&pf&&pb.b&&pf.f&&pb.id!==pf.id)tsel=[pb.b,pf.f];
+ const names=a=>a.length?`<span class="who">${a.map(m=>m.id===tp.b||m.id===tp.f?`<b>${esc(m.name)}</b>`:esc(m.name)).join('、')}</span>`:'';
+ $('tmx').innerHTML=`<thead><tr><th>後衛＼前衛</th>${ZT.map(z=>`<th>${z.n}${names(fm(z.id))}</th>`).join('')}</tr></thead><tbody>${BT.map(bt=>`<tr><th>${bt.n}${names(bm(bt.id))}</th>${ZT.map(z=>{const s=sym(bt.id,z.id),n=cnt(bt.id,z.id),on=tsel&&tsel[0]===bt.id&&tsel[1]===z.id;return`<td><button type="button" data-tb="${bt.id}" data-tf="${z.id}" aria-pressed="${!!on}" class="${s==='◎'?'r-e':s==='×'?'r-x':''}" aria-label="${bt.n}と${z.n}：${SYM[s]}、組めるペア${n}組">${s}${n?`<small>${n}組</small>`:''}</button></td>`}).join('')}</tr>`).join('')}</tbody>`;
+ const d=$('tmxd');
+ if(!D.members.length){d.innerHTML='<p class="empty">「メンバー」でメンバーを登録して診断すると、ここで相性を見られます。</p>';return}
+ if(pb&&pf){
+  let warn='';
+  if(pb.id===pf.id)warn='後衛と前衛には別の人を選んでください。';
+  else if(!pb.b||!pf.f)warn=`${!pb.b?esc(pb.name)+'さんの後衛タイプ':''}${!pb.b&&!pf.f?'と':''}${!pf.f?esc(pf.name)+'さんの前衛タイプ':''}がまだ診断されていません。「${!pb.b?'後衛診断':'前衛診断'}」タブで診断してください。`;
+  if(warn){d.innerHTML=`<div class="res"><p style="margin:0">${warn}</p></div>`;return}
+ }
+ if(!tsel){d.innerHTML='';return}
+ const [b,f]=tsel,bt=BT.find(x=>x.id===b),zt=ZT.find(x=>x.id===f),s=sym(b,f),pt=ptOf(b,f),wk=weak(b,f);
+ const picked=pb&&pf&&pb.b===b&&pf.f===f;
+ const P=[];bm(b).forEach(x=>fm(f).forEach(y=>{if(x.id!==y.id)P.push(`${esc(x.name)}（後衛）× ${esc(y.name)}（前衛）`)}));
+ d.innerHTML=`<div class="res"><div class="top"><h2 style="font-size:22px">${picked?`${esc(pb.name)} × ${esc(pf.name)}`:`${bt.n} × ${zt.n}`}</h2><span class="sym">${s}</span></div><p class="catch">${picked?`${bt.n} × ${zt.n}・`:''}ペアの相性：${SYM[s]}</p>
+ ${picked?'':`<div class="box"><h4>このマスで組めるペア</h4>${P.length?`<ul>${li(P)}</ul>`:'<p class="empty" style="margin:0">この組み合わせのタイプのメンバーはいません。</p>'}</div>`}
+ <div class="note"><b>得点源：</b>${source(b,f)}</div>
+ ${pt?`<div class="note"><b>相手からの見え方：</b>「${pt.n}」として、「${pt.key}」で対策されやすい。</div>`:''}
+ ${wk?`<div class="note"><b>弱点：</b>${wk}</div>`:''}
+ ${picked&&P.length>1?`<p class="alt">同じタイプの組み合わせ：${P.join('、')}</p>`:''}</div>`;
+}
+$('tmx').addEventListener('click',e=>{const b=e.target.closest('button[data-tb]');if(!b)return;const k=[b.dataset.tb,b.dataset.tf];tp.b=tp.f='';tsel=tsel&&tsel[0]===k[0]&&tsel[1]===k[1]?null:k;renderAisho();$('tmxd').scrollIntoView({behavior:'smooth',block:'nearest'})});
+['tp-b','tp-f'].forEach(id=>$(id).addEventListener('change',e=>{tp[id==='tp-b'?'b':'f']=e.target.value;tsel=null;renderAisho()}));
+
+/* ================= メンバー ================= */
+function fillMemberTypeSel(){
+ const b=$('mem-b'),f=$('mem-f');if(b.options.length)return;
+ b.innerHTML='<option value="">未診断</option>'+BT.map(t=>`<option value="${t.id}">${t.n}</option>`).join('');
+ f.innerHTML='<option value="">未診断</option>'+ZT.map(t=>`<option value="${t.id}">${t.n}</option>`).join('');
+}
+const POS={back:'後衛',front:'前衛',both:'どちらも'};
+function distHTML(title,types,key,pos){
+ const M=memByPos(pos),max=Math.max(1,...types.map(t=>M.filter(m=>m[key]===t.id).length));
+ const un=M.filter(m=>!m[key]);
+ return`<div class="box"><h4>${title}（${M.length}人）</h4>${types.map(t=>{const L=M.filter(m=>m[key]===t.id);return`<div class="drow"><span>${t.n}</span><span class="tr"><i style="width:${L.length/max*100}%"></i></span><b>${L.length}</b>${L.length?`<small>${L.map(m=>esc(m.name)).join('、')}</small>`:''}</div>`}).join('')}${un.length?`<div class="drow"><span style="color:var(--mute)">未診断</span><span></span><b>${un.length}</b><small>${un.map(m=>esc(m.name)).join('、')}</small></div>`:''}</div>`;
+}
+function renderMembers(){
+ const M=D.members;
+ const nb=M.filter(m=>m.pos!=='front'&&!m.b).length,nf=M.filter(m=>m.pos!=='back'&&!m.f).length;
+ $('memsum').innerHTML=`<div><b>${M.length}</b>人</div><div><b>${memByPos('back').length}</b>後衛</div><div><b>${memByPos('front').length}</b>前衛</div>${nb+nf?`<div><b>${nb+nf}</b>未診断</div>`:''}`;
+ $('dist').innerHTML=M.length?distHTML('後衛のタイプ',BT,'b','back')+distHTML('前衛のタイプ',ZT,'f','front'):'';
+ $('memlist').innerHTML=M.length?M.map(m=>`<div class="mcard"><div><h4>${esc(m.name)}</h4><div class="meta">${POS[m.pos]||''}${m.note?'・'+esc(m.note):''}</div></div><div class="acts"><button class="del" type="button" data-edit="${esc(m.id)}">編集</button><button class="del" type="button" data-mdel="${esc(m.id)}">削除</button></div><div class="tags">${m.pos!=='front'?`<span class="chip${m.b?'':' no'}">後衛：${esc(bName(m.b))}</span>`:''}${m.pos!=='back'?`<span class="chip${m.f?'':' no'}">前衛：${esc(zName(m.f))}</span>`:''}</div><div class="tools" style="grid-column:1/-1;margin-top:4px">${m.pos!=='front'?`<button class="btn sm" type="button" data-diag="b|${esc(m.id)}">${m.b?'後衛で診断し直す':'後衛で診断'}</button>`:''}${m.pos!=='back'?`<button class="btn sm" type="button" data-diag="z|${esc(m.id)}">${m.f?'前衛で診断し直す':'前衛で診断'}</button>`:''}</div></div>`).join(''):'<p class="empty">まだメンバーがいません。左（スマホでは上）から名前とポジションを登録してください。</p>';
+}
+function resetMemForm(){$('mem-id').value='';$('memf').reset();$('mem-h').textContent='メンバーを登録';$('mem-save').textContent='登録する';$('mem-cancel').hidden=true}
+$('memf').addEventListener('submit',async e=>{
+ e.preventDefault();const name=$('mem-name').value.trim();if(!name){flash($('memmsg'),'名前を入れてください',true);return}
+ const id=$('mem-id').value,old=D.members.find(x=>x.id===id);
+ const pos=$('mem-pos').value;
+ const m={...(old||{}),id:id||nid(),ts:old?old.ts:Date.now(),upd:Date.now(),name,pos,b:pos==='front'?'':$('mem-b').value,f:pos==='back'?'':$('mem-f').value,note:$('mem-note').value.trim()};
+ const r=await put('members',m);
+ if(r===true){flash($('memmsg'),`${name}さんを${old?'更新':'登録'}しました`);resetMemForm()}else flash($('memmsg'),r,true);
+});
+$('mem-cancel').addEventListener('click',()=>{resetMemForm();flash($('memmsg'),'')});
+$('memlist').addEventListener('click',async e=>{
+ const dg=e.target.closest('[data-diag]');if(dg){const [k,id]=dg.dataset.diag.split('|');startDiag(k,id);return}
+ const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-mdel]');
+ if(ed){const m=D.members.find(x=>x.id===ed.dataset.edit);if(!m)return;$('mem-id').value=m.id;$('mem-name').value=m.name||'';$('mem-pos').value=m.pos||'back';$('mem-b').value=m.b||'';$('mem-f').value=m.f||'';$('mem-note').value=m.note||'';$('mem-h').textContent=m.name+'さんを編集';$('mem-save').textContent='更新する';$('mem-cancel').hidden=false;$('mem-name').focus();return}
+ if(dl){const m=D.members.find(x=>x.id===dl.dataset.mdel);if(!m)return;
+  if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='本当に削除';setTimeout(()=>{if(dl.isConnected){dl.dataset.sure='';dl.textContent='削除'}},3000);return}
+  const r=await del('members',m.id);flash($('memmsg'),r===true?m.name+'さんを削除しました':r,r!==true)}
+});
+
+/* ================= ルーティング ================= */
+const V=[['koue','後衛診断','t'],['zenei','前衛診断','t'],['pair','ペア対策','t'],['hayami','早見表','t'],['guide','観察ガイド','t'],['members','メンバー','m'],['tkoue','後衛診断','m'],['tzenei','前衛診断','m'],['aisho','ペア相性','m']];
+const VIEW={tkoue:'koue',tzenei:'zenei'};
+const OLD={shindan:'koue',memo:'koue',kyokumen:'koue',sagasu:'aisho',renshu:'members'};
+function route(){
+ let h=location.hash.slice(1);h=OLD[h]||h;
+ if(h.startsWith('hy-'))h='hayami';
+ if(!V.some(v=>v[0]===h))h='koue';
+ const tk=h==='tkoue'?'b':h==='tzenei'?'z':'';
+ if(tk){enterTeam(tk,pendingId);pendingId=undefined}else if(who)endDiag();
+ const mode=V.find(v=>v[0]===h)[2];
+ $('nav').innerHTML=V.filter(v=>v[2]===mode).map(v=>`<a href="#${v[0]}"${v[0]===h?' aria-current="page"':''}>${esc(v[1])}</a>`).join('');
+ $('m-taikai').setAttribute('aria-current',mode==='t');$('m-team').setAttribute('aria-current',mode==='m');
+ const vid='v-'+(VIEW[h]||h);document.querySelectorAll('section.view').forEach(x=>x.classList.toggle('on',x.id===vid));
+ if(h==='pair')renderPair();
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+setSt('local');
+fillMemberTypeSel();renderBFacs();renderBRes();renderZFacs();renderZRes();renderMembers();renderAisho();route();
+initDB();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script>
+</body>
+</html>
